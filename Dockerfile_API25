@@ -1,0 +1,62 @@
+FROM vnc-base:latest
+Label maintainer "ljiahao@fortinet.com" 
+ENV REFRESHED_AT 2023-05-17
+
+# Switch to root user to install additional software
+USER 0
+
+ENV HOME=/home/fortinet
+
+## Install JRE and JDK
+RUN apt update && \
+    apt upgrade -y && \
+    apt install default-jre -y && \
+    apt install default-jdk -y
+
+RUN apt install -y --no-install-recommends wget unzip && \
+    apt clean && rm -rf /var/lib/apt/list/*
+
+# download and install Android SDK
+# https://developer.android.com/studio#command-tools
+ARG ANDROID_SDK_VERSION=9123335
+ENV ANDROID_SDK_ROOT /opt/android-sdk
+RUN mkdir -p ${ANDROID_SDK_ROOT}/cmdline-tools && \
+    wget -q https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_SDK_VERSION}_latest.zip && \
+    unzip *tools*linux*.zip -d ${ANDROID_SDK_ROOT}/cmdline-tools && \
+    mv ${ANDROID_SDK_ROOT}/cmdline-tools/cmdline-tools ${ANDROID_SDK_ROOT}/cmdline-tools/tools && \
+    rm *tools*linux*.zip
+
+## Install Nodejs
+RUN apt update && \
+    apt install nodejs -y && \
+    apt install npm -y && \
+    npm install -g n \
+    n stable \
+    npm install -g appium --unsafe-perm=true --allow-root
+
+
+ENV JAVA_HOME /usr/lib/jvm/java-11-openjdk-amd64
+ENV PATH=${PATH}:${ANDROID_SDK_ROOT}/cmdline-tools/latest/bin:${ANDROID_SDK_ROOT}/cmdline-tools/tools/bin:${ANDROID_SDK_ROOT}/platform-tools:${ANDROID_SDK_ROOT}/emulator
+# WORKAROUND: for issue https://issuetracker.google.com/issues/37137213
+ENV LD_LIBRARY_PATH ${ANDROID_SDK_ROOT}/emulator/lib64:${ANDROID_SDK_ROOT}/emulator/lib64/qt/lib
+# patch emulator issue: Running as root without --no-sandbox is not supported. See https://crbug.com/638180.
+# https://doc.qt.io/qt-5/qtwebengine-platform-notes.html#sandboxing-support
+ENV QTWEBENGINE_DISABLE_SANDBOX 1
+
+RUN yes | sdkmanager --licenses
+# Install desired Android SDK components
+RUN sdkmanager "platforms;android-25" "build-tools;25.0.0" "system-images;android-25;default;x86"
+
+# Create an Android emulator
+RUN echo "no" | avdmanager create avd -n smoke_automation -k "system-images;android-25;default;x86" -f
+RUN echo "no" | avdmanager create avd -n smoke_automation1 -k "system-images;android-25;default;x86" -f
+RUN echo "no" | avdmanager create avd -n smoke_automation2 -k "system-images;android-25;default;x86" -f
+RUN echo "no" | avdmanager create avd -n smoke_automation3 -k "system-images;android-25;default;x86" -f
+RUN echo "no" | avdmanager create avd -n smoke_automation4 -k "system-images;android-25;default;x86" -f
+
+RUN cp -r /root/.android/ ${HOME}/.android/
+
+## switch back to default user
+USER 1000
+
+CMD ["appium","--relaxed-security", "--default-capabilities", "{\"newCommandTimeout\": \"0\"}", "--log", "/home/fortinet/appium.log"]
