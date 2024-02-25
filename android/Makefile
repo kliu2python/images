@@ -7,7 +7,10 @@ all: build_docker_image
 pull_base_image:
 	docker pull ${BASE_IMAGE}
 
-build_docker_image: pull_base_image
+check_image_local: pull_base_image
+	docker image ls
+
+build_docker_image: check_image_local
 	docker build -t $(DOCKER_IMAGE) .
 
 push_docker_image: build_docker_image
