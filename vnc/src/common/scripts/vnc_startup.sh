@@ -25,8 +25,6 @@ OPTIONS:
 -d, --debug     enables more detailed startup output
                 e.g. 'docker run consol/rocky-xfce-vnc --debug bash'
 -h, --help      print out this help
-
-Fore more information see: https://github.com/ConSol/docker-headless-vnc-container
 "
 }
 if [[ $1 =~ -h|--help ]]; then
