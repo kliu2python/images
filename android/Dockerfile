@@ -55,7 +55,7 @@ RUN yes | sdkmanager --licenses
 RUN sdkmanager "platforms;android-34" "build-tools;34.0.0" "system-images;android-34;google_apis;x86_64" "platform-tools" "system-images;android-34;default;x86_64"
 
 # Create an Android emulator
-RUN echo "no" | avdmanager create avd -n smoke_automation -k "system-images;android-34;google_apis;x86_64" -f --cold-boot --memory 2048
+RUN echo "no" | avdmanager create avd -n smoke_automation -k "system-images;android-34;google_apis;x86_64" -f
 RUN echo "no" | avdmanager create avd -n smoke_automation1 -k "system-images;android-34;default;x86_64" -f
 RUN cp -r /root/.android/ ${HOME}/.android/
 
