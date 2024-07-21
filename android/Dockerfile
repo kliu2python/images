@@ -1,11 +1,12 @@
 FROM vnc-base:latest
 Label maintainer "ljiahao@fortinet.com" 
-ENV REFRESHED_AT 2023-05-17
+ENV REFRESHED_AT 2024-07-20
 
 # Switch to root user to install additional software
 USER 0
 
 ENV HOME=/home/fortinet
+ADD ./scripts/ $HOME/Desktop
 
 ## Install JRE and JDK
 RUN apt update && \
@@ -14,6 +15,13 @@ RUN apt update && \
     apt install openjdk-17-jdk -y && \
     apt install curl -y && \
     curl -sL https://deb.nodesource.com/setup_16.x | bash -
+
+RUN chmod +x $HOME/Desktop/start_android_api.desktop && \
+    chmod +x $HOME/Desktop/start_google_api.desktop && \
+    chmod +x $HOME/Desktop/start_google_api.sh && \
+    chmod +x $HOME/Desktop/start_android_api.sh && \
+    cp $HOME/Desktop/start_google_api.desktop /etc/xdg/autostart/ && \
+    cp $HOME/Desktop/start_android_api.desktop /etc/xdg/autostart/
 
 ## Install the tools and remove the unnecessay one
 RUN apt install -y --no-install-recommends wget unzip && \
@@ -51,6 +59,7 @@ ENV PATH=${PATH}:/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/cmdl
 ENV QTWEBENGINE_DISABLE_SANDBOX 1
 
 RUN yes | sdkmanager --licenses
+RUN yes | sdkmanager --channel=3 emulator
 # Install desired Android SDK components
 RUN sdkmanager "platforms;android-34" "build-tools;34.0.0" "system-images;android-34;google_apis;x86_64" "platform-tools" "system-images;android-34;default;x86_64"
 

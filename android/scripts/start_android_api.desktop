@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Start Android API emulator
+Comment=Open terminal and run the Android API emulator
+Exec=/home/fortinet/Desktop/start_android_api.sh
+Icon=utilities-Terminal
+Terminal=false

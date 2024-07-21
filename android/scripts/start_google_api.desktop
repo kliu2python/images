@@ -1,0 +1,8 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Start Google API Emulator
+Comment=Open terminal and run the Google API emulator
+Exec=/home/fortinet/Desktop/start_google_api.sh
+Icon=utilities-terminal
+Terminal=false
