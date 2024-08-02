@@ -19,9 +19,7 @@ RUN apt update && \
 RUN chmod +x $HOME/Desktop/start_android_api.desktop && \
     chmod +x $HOME/Desktop/start_google_api.desktop && \
     chmod +x $HOME/Desktop/start_google_api.sh && \
-    chmod +x $HOME/Desktop/start_android_api.sh && \
-    cp $HOME/Desktop/start_google_api.desktop /etc/xdg/autostart/ && \
-    cp $HOME/Desktop/start_android_api.desktop /etc/xdg/autostart/
+    chmod +x $HOME/Desktop/start_android_api.sh
 
 ## Install the tools and remove the unnecessay one
 RUN apt install -y --no-install-recommends wget unzip && \
