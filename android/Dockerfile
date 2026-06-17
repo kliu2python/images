@@ -59,13 +59,15 @@ ENV QTWEBENGINE_DISABLE_SANDBOX 1
 RUN yes | sdkmanager --licenses
 RUN yes | sdkmanager --channel=3 emulator
 # Install desired Android SDK components
-RUN sdkmanager "platforms;android-34" "build-tools;34.0.0" "system-images;android-34;google_apis;x86_64" "platform-tools" "system-images;android-34;default;x86_64"
+RUN sdkmanager "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;x86_64" "platform-tools"
 
 # Create an Android emulator
-RUN echo "no" | avdmanager create avd -n google_api -k "system-images;android-34;google_apis;x86_64" -f
-RUN echo "no" | avdmanager create avd -n android_api -k "system-images;android-34;default;x86_64" -f
+RUN echo "no" | avdmanager create avd -n google_api -k "system-images;android-35;google_apis;x86_64" -f
 
 RUN cp -r /root/.android/ ${HOME}/.android/
+RUN ls
+ADD ./snapshot/api_1.0.36 ${HOME}/.android/avd
+
 RUN mkdir /home/fortinet/appium_log
 
 CMD ["appium", "--relaxed-security", "--default-capabilities", "{\"newCommandTimeout\": \"0\"}", "--log", "/home/fortinet/appium_log/appium.log", "--base-path", "/wd/hub", "--log-level", "debug"]

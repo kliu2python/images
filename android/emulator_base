@@ -1,0 +1,51 @@
+FROM vnc-base:latest
+
+LABEL maintainer="ljiahao@fortinet.com"
+ENV REFRESHED_AT=2025-1-27
+
+# Set up environment variables
+ENV ANDROID_SDK_ROOT=/opt/android-sdk
+ENV JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64
+ENV PATH="/opt/android-sdk/emulator:/opt/android-sdk/cmdline-tools/latest/bin:/opt/android-sdk/cmdline-tools/tools/bin:/opt/android-sdk/platform-tools:${PATH}"
+ENV LD_LIBRARY_PATH="/opt/android-sdk/emulator/lib64:/opt/android-sdk/emulator/lib64/qt/lib"
+ENV QTWEBENGINE_DISABLE_SANDBOX=1
+
+# Switch to root user
+USER 0
+
+# Install required tools
+RUN apt update && apt upgrade -y && \
+    apt install -y --no-install-recommends \
+        openjdk-17-jre openjdk-17-jdk wget unzip curl && \
+    apt clean && rm -rf /var/lib/apt/lists/*
+
+# Install Node.js and Appium
+RUN curl -sL https://deb.nodesource.com/setup_16.x | bash - && \
+    apt install -y --no-install-recommends nodejs && \
+    npm install -g n && \
+    n stable && \
+    npm install -g appium --unsafe-perm=true --allow-root && \
+    appium driver install uiautomator2 && \
+    apt clean && rm -rf /var/lib/apt/lists/* /tmp/* /root/.npm /root/.cache
+
+# Download and install Android SDK command-line tools
+ARG ANDROID_SDK_VERSION=11076708
+RUN mkdir -p /opt/android-sdk/cmdline-tools && \
+    wget -q https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_SDK_VERSION}_latest.zip && \
+    unzip *tools*linux*.zip -d /opt/android-sdk/cmdline-tools && \
+    mv /opt/android-sdk/cmdline-tools/cmdline-tools /opt/android-sdk/cmdline-tools/tools && \
+    rm *tools*linux*.zip
+
+# Accept all SDK licenses
+RUN yes | sdkmanager --licenses
+RUN yes | sdkmanager --channel=3 emulator && \
+    sdkmanager "platforms;android-34" "build-tools;34.0.0" "system-images;android-34;google_apis;x86_64" "platform-tools" "system-images;android-34;default;x86_64"
+
+# Set permissions for non-root users
+RUN mkdir -p /home/fortinet/appium_log && \
+    chmod -R 777 /home/fortinet
+
+RUN sysctl net.ipv6.conf.all.disable_ipv6=1
+
+# Switch back to the non-root user
+USER 1000
