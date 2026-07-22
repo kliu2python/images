@@ -12,7 +12,7 @@ LABEL io.k8s.description="Headless VNC Container with Xfce window manager, firef
 
 ## Connection ports for controlling the UI:
 # VNC port:5901
-# noVNC webport, connect via http://IP:6901/?password=fortinet
+# noVNC webport, connect via http://IP:6901/?password=<configured-password>
 ENV DISPLAY=:1 \
     VNC_PORT=5901 \
     NO_VNC_PORT=6901
@@ -27,9 +27,11 @@ ENV HOME=/home/fortinet \
     DEBIAN_FRONTEND=noninteractive \
     VNC_COL_DEPTH=24 \
     VNC_RESOLUTION=1280x1024 \
-    VNC_PW=fortinet \
+    CONFIG_FILE=/home/fortinet/config.yml \
     VNC_VIEW_ONLY=false
 WORKDIR $HOME
+
+ADD ./config.yml $HOME/config.yml
 
 ### Add all install scripts for further steps
 ADD ./src/common/install/ $INST_SCRIPTS/

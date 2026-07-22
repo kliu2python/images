@@ -47,6 +47,43 @@ if [[ $1 =~ -d|--debug ]]; then
     export DEBUG=true
 fi
 
+load_vnc_password() {
+    if [[ -n ${VNC_PW:-} ]]; then
+        return
+    fi
+
+    local config_file="${CONFIG_FILE:-$HOME/config.yml}"
+    if [[ -f "$config_file" ]]; then
+        VNC_PW=$(awk '
+            /^[[:space:]]*#/ { next }
+            /^[[:space:]]*vnc_password[[:space:]]*:/ {
+                sub(/^[^:]*:[[:space:]]*/, "")
+                gsub(/^[[:space:]"]+|[[:space:]"]+$/, "")
+                print
+                exit
+            }
+            /^[^[:space:]#][^:]*:/ {
+                section=$1
+                sub(":", "", section)
+                next
+            }
+            section == "vnc" && /^[[:space:]]+password[[:space:]]*:/ {
+                sub(/^[^:]*:[[:space:]]*/, "")
+                gsub(/^[[:space:]"]+|[[:space:]"]+$/, "")
+                print
+                exit
+            }
+        ' "$config_file")
+    fi
+
+    if [[ -z ${VNC_PW:-} ]]; then
+        echo "VNC password is not configured. Set VNC_PW or define vnc.password in ${config_file}."
+        exit 1
+    fi
+
+    export VNC_PW
+}
+
 ## correct forwarding of shutdown signal
 cleanup () {
     kill -s SIGTERM $!
@@ -60,6 +97,7 @@ source $HOME/.chromium-browser.init
 
 ## resolve_vnc_connection
 VNC_IP=$(hostname -i)
+load_vnc_password
 
 ## change vnc password
 echo -e "\n------------------ change VNC password  ------------------"
